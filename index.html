@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--Déclaration du type de document comme HTML5-->
+<html lang="fr">
+<!-- Balise racine du document avec spécification de la langue (français) -->
+
+<head>
+  <!-- En-tête du document - contient les métadonnées et liens vers les ressources -->
+  <meta charset="UTF-8">
+  <!-- Définit l'encodage des caractères en UTF-8 pour supporter les caractères spéciaux -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Configuration pour le responsive design - s'adapte à la largeur de l'appareil -->
+  <title>Calendrier d'Événements</title>
+  <!-- Titre qui apparaît dans l'onglet du navigateur -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lien vers la feuille de style externe -->
+</head>
+
+<body>
+  <!-- Corps du document - contenu visible de la page -->
+
+  <!-- Section pour demander la permission des notifications -->
+  <div id="notification-info" style="display: none;">
+    <!-- Div cachée par défaut (style="display: none") -->
+    <p>Souhaitez-vous recevoir des notifications pour vos événements ?</p>
+    <button onclick="requestNotificationPermission()">Autoriser les notifications</button>
+    <!-- Bouton qui déclenchera une fonction JavaScript -->
+  </div>
+
+  <!-- En-tête de la page -->
+  <header>
+    <!-- Logo du site -->
+    <img src="assets/logo.png" alt="Logo" class="logo">
+    <!-- Texte alternatif pour l'accessibilité -->
+    <h1>Mon Calendrier</h1>
+    <!-- Titre principal de la page -->
+
+    <!-- Zone de recherche -->
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Rechercher un événement..." aria-label="Rechercher un événement">
+      <!-- Champ de texte pour la recherche avec texte indicatif -->
+      <button id="searchBtn" type="button">Rechercher</button>
+      <!-- Bouton pour lancer la recherche -->
+      <button id="resetSearch" type="button">Afficher tout</button>
+      <!-- Bouton pour réinitialiser la recherche -->
+    </div>
+
+    <!-- Navigation entre les mois/années -->
+    <div class="month-navigation">
+      <button id="prevYear" type="button" aria-label="Année précédente">«</button>
+      <!-- Bouton année précédente avec label accessibilité -->
+      <button id="prevMonth" type="button" aria-label="Mois précédent">‹</button>
+      <!-- Bouton mois précédent -->
+      <h2 id="monthYear"></h2>
+      <!-- Emplacement pour afficher le mois et l'année actuels -->
+      <button id="nextMonth" type="button" aria-label="Mois suivant">›</button>
+      <!-- Bouton mois suivant -->
+      <button id="nextYear" type="button" aria-label="Année suivante">»</button>
+      <!-- Bouton année suivante -->
+    </div>
+  </header>
+
+  <!-- Contenu principal de la page -->
+  <main>
+    <!-- Section qui contiendra le calendrier -->
+    <section id="calendar" aria-live="polite">
+      <!-- aria-live="polite" indique aux lecteurs d'écran que le contenu peut changer dynamiquement -->
+    </section>
+
+    <!-- Formulaire pour ajouter/modifier des événements -->
+    <section id="event-form" aria-labelledby="form-title">
+      <h2 id="form-title">Ajouter/Modifier un événement</h2>
+      <!-- Titre du formulaire -->
+      <form id="formEvent">
+        <!-- Champ caché pour stocker l'ID de l'événement en cas de modification -->
+        <input type="hidden" id="eventId">
+        
+        <!-- Champ pour le titre de l'événement -->
+        <label for="eventTitle">Titre</label>
+        <input type="text" id="eventTitle" placeholder="Titre de l'événement" required>
+        <!-- 'required' rend ce champ obligatoire -->
+        
+        <!-- Champ pour la date de l'événement -->
+        <label for="eventDate">Date</label>
+        <input type="date" id="eventDate" required>
+        
+        <!-- Champ pour l'heure de l'événement -->
+        <label for="eventTime">Heure</label>
+        <input type="time" id="eventTime" required>
+        
+        <!-- Menu déroulant pour le type d'événement -->
+        <label for="eventType">Type</label>
+        <select id="eventType">
+          <option value="work">Travail</option>
+          <option value="personal">Personnel</option>
+          <option value="important">Important</option>
+        </select>
+        
+        <!-- Zone de texte pour la description -->
+        <label for="eventDescription">Description</label>
+        <textarea id="eventDescription" placeholder="Description (facultatif)"></textarea>
+        
+        <!-- Bouton de soumission du formulaire -->
+        <button type="submit">Enregistrer</button>
+      </form>
+    </section>
+
+    <!-- Section pour afficher les détails d'un événement -->
+    <section id="event-details" aria-labelledby="details-title">
+      <h2 id="details-title">Détails de l'événement</h2>
+      <div id="detailsContent"></div>
+      <!-- Conteneur qui sera rempli dynamiquement avec les détails -->
+    </section>
+  </main>
+
+  <!-- Lien vers le fichier JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>

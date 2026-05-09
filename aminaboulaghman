@@ -1,0 +1,139 @@
+  //mon partie html
+
+<!DOCTYPE html>
+<!--Déclaration du type de document comme HTML5-->
+<html lang="fr">
+<!-- Balise racine du document avec spécification de la langue (français) -->
+
+<head>
+  <!-- En-tête du document - contient les métadonnées et liens vers les ressources -->
+  <meta charset="UTF-8">
+  <!-- Définit l'encodage des caractères en UTF-8 pour supporter les caractères spéciaux -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Configuration pour le responsive design - s'adapte à la largeur de l'appareil -->
+  <title>Calendrier d'Événements</title>
+  <!-- Titre qui apparaît dans l'onglet du navigateur -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lien vers la feuille de style externe -->
+</head>
+
+<body>
+  <!-- Corps du document - contenu visible de la page -->
+
+  <!-- Section pour demander la permission des notifications -->
+  <div id="notification-info" style="display: none;">
+    <!-- Div cachée par défaut (style="display: none") -->
+    <p>Souhaitez-vous recevoir des notifications pour vos événements ?</p>
+    <button onclick="requestNotificationPermission()">Autoriser les notifications</button>
+    <!-- Bouton qui déclenchera une fonction JavaScript -->
+  </div>
+
+  <!-- En-tête de la page -->
+  <header>
+    <!-- Logo du site -->
+    <img src="assets/logo.png" alt="Logo" class="logo">
+    <!-- Texte alternatif pour l'accessibilité -->
+    <h1>Mon Calendrier</h1>
+    <!-- Titre principal de la page -->
+
+    <!-- Zone de recherche -->
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Rechercher un événement..." aria-label="Rechercher un événement">
+      <!-- Champ de texte pour la recherche avec texte indicatif -->
+      <button id="searchBtn" type="button">Rechercher</button>
+      <!-- Bouton pour lancer la recherche -->
+      <button id="resetSearch" type="button">Afficher tout</button>
+      <!-- Bouton pour réinitialiser la recherche -->
+    </div>
+// mon partie css 
+/* -------- Style global -------- */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+/* -------- En-tête de la page -------- */
+header {
+  background-color: #89363d;
+  color: blanchedalmond;
+  padding: 1rem;
+  text-align: center;
+}
+
+/* -------- Contenu principal -------- */
+main {
+  display: flex;               /* Affiche les enfants en ligne */
+  flex-wrap: wrap;             /* Retourne à la ligne si nécessaire */
+  gap: 1rem;                   /* Espace entre les éléments */
+  padding: 1rem;
+  justify-content: space-around;
+}
+
+/* -------- Grille du calendrier -------- */
+#calendar {
+  flex: 2;
+  min-width: 300px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);  /* 7 colonnes (jours de la semaine) */
+  gap: 5px;
+}   
+// mon partie java script
+// Fonction principale pour générer le calendrier
+function generateCalendar(date = new Date()) {
+    calendar.innerHTML = ""; // Vide le calendrier
+    
+    // Extraction des informations de date
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1); // Premier jour du mois
+    const lastDay = new Date(year, month + 1, 0); // Dernier jour du mois
+    const monthName = firstDay.toLocaleString("fr-FR", { month: "long" });
+
+    // Mise à jour de l'affichage mois/année
+    monthYearLabel.textContent = `${monthName} ${year}`;
+
+    const startDay = firstDay.getDay(); // Jour de la semaine du 1er jour
+    const daysOfWeek = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+
+    // Création des en-têtes des jours
+    daysOfWeek.forEach(d => {
+        const cell = document.createElement("div");
+        cell.textContent = d;
+        cell.style.fontWeight = "bold";
+        calendar.appendChild(cell);
+    });
+
+    // Ajout des cellules vides pour les jours précédents
+    for (let i = 0; i < (startDay === 0 ? 6 : startDay - 1); i++) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        calendar.appendChild(empty);
+    }
+
+    // Création des jours du mois
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+        const cell = document.createElement("div");
+        cell.className = "day";
+        cell.dataset.day = day; // Stocke les données dans des attributs
+        cell.dataset.month = month;
+        cell.dataset.year = year;
+        cell.innerHTML = `<strong>${day}</strong>`;
+
+        // Mise en évidence du jour actuel
+        const today = new Date();
+        if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+            cell.classList.add('highlighted-day');
+        }
+
+        // Gestion du clic pour agrandir
+        cell.onclick = function() {
+            document.querySelectorAll('.day').forEach(d => {
+                d.classList.remove('enlarged');
+            });
+            this.classList.add('enlarged');
+        };
+
+

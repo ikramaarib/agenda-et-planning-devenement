@@ -1,0 +1,333 @@
+Etudiante JADJIGUA BOUALI 
+Mon parti html:
+<!--cette partie est fait par etudiante jadjigua bouali-->
+
+    <!-- Formulaire pour ajouter/modifier des événements -->
+    <section id="event-form" aria-labelledby="form-title">
+      <h2 id="form-title">Ajouter/Modifier un événement</h2>
+      <!-- Titre du formulaire -->
+      <form id="formEvent">
+        <!-- Champ caché pour stocker l'ID de l'événement en cas de modification -->
+        <input type="hidden" id="eventId">
+        
+        <!-- Champ pour le titre de l'événement -->
+        <label for="eventTitle">Titre</label>
+        <input type="text" id="eventTitle" placeholder="Titre de l'événement" required>
+        <!-- 'required' rend ce champ obligatoire -->
+        
+        <!-- Champ pour la date de l'événement -->
+        <label for="eventDate">Date</label>
+        <input type="date" id="eventDate" required>
+        
+        <!-- Champ pour l'heure de l'événement -->
+        <label for="eventTime">Heure</label>
+        <input type="time" id="eventTime" required>
+        
+        <!-- Menu déroulant pour le type d'événement -->
+        <label for="eventType">Type</label>
+        <select id="eventType">
+          <option value="work">Travail</option>
+          <option value="personal">Personnel</option>
+          <option value="important">Important</option>
+        </select>
+        
+        <!-- Zone de texte pour la description -->
+        <label for="eventDescription">Description</label>
+        <textarea id="eventDescription" placeholder="Description (facultatif)"></textarea>
+        
+        <!-- Bouton de soumission du formulaire -->
+        <button type="submit">Enregistrer</button>
+      </form>
+    </section>
+
+    <!-- Section pour afficher les détails d'un événement -->
+    <section id="event-details" aria-labelledby="details-title">
+      <h2 id="details-title">Détails de l'événement</h2>
+      <div id="detailsContent"></div>
+      <!-- Conteneur qui sera rempli dynamiquement avec les détails -->
+    </section>
+  </main>
+
+  <!-- Lien vers le fichier JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
+
+Mon parti javascipt:
+
+// Partie 3/3 : Recherche, Notifications et Gestion des Événements
+
+// ======================
+// FONCTIONS DE RECHERCHE
+// ======================
+
+/**
+ * Recherche des événements selon le terme saisi
+ */
+function searchEvents() {
+    const searchTerm = searchInput.value.trim().toLowerCase();
+
+    // Réinitialisation si champ vide
+    if (!searchTerm) {
+        generateCalendar(currentDate);
+        return;
+    }
+
+    // Filtrage des événements
+    const filteredEvents = events.filter(event =>
+        event.titre.toLowerCase().includes(searchTerm) ||
+        event.date.includes(searchTerm)
+    );
+
+    // Affichage des résultats
+    calendar.innerHTML = "";
+    
+    if (filteredEvents.length === 0) {
+        calendar.innerHTML = "<p class='no-results'>Aucun événement trouvé</p>";
+        return;
+    }
+
+    // Construction des résultats
+    filteredEvents.forEach(event => {
+        const eventElement = document.createElement("div");
+        eventElement.className = "search-result";
+        eventElement.innerHTML = `
+            <div class="event-card">
+                <h3>${event.titre}</h3>
+                <p><i class="far fa-calendar-alt"></i> ${formatDateForDisplay(event.date)}</p>
+                <p><i class="far fa-clock"></i> ${event.heure}</p>
+                ${event.description ? `<p class="description">${event.description}</p>` : ''}
+                <div class="action-buttons">
+                    <button class="btn-edit" onclick="editEvent(${event.id})">
+                        <i class="fas fa-edit"></i> Modifier
+                    </button>
+                </div>
+            </div>
+        `;
+        calendar.appendChild(eventElement);
+    });
+}
+
+/**
+ * Formate une date pour l'affichage (ex: "15/01/2023")
+ */
+function formatDateForDisplay(dateString) {
+    const [year, month, day] = dateString.split('-');
+    return `${day}/${month}/${year}`;
+}
+
+// Gestionnaire du bouton de réinitialisation
+resetSearch.onclick = () => {
+    searchInput.value = "";
+    searchInput.focus();
+    generateCalendar(currentDate);
+};
+
+// ========================
+// GESTION DES NOTIFICATIONS
+// ========================
+
+/**
+ * Vérifie les événements à venir pour déclencher des notifications
+ */
+function checkUpcomingEvents() {
+    const now = new Date();
+    
+    events.forEach(event => {
+        const eventDateTime = new Date(`${event.date}T${event.heure}`);
+        const timeDiff = eventDateTime - now;
+
+        // Notification 30 minutes avant si dans les prochaines 24h
+        if (timeDiff > 0 && timeDiff <= 24 * 60 * 60 * 1000) {
+            scheduleNotification(event, eventDateTime);
+        }
+    });
+}
+
+/**
+ * Planifie une notification
+ */
+function scheduleNotification(event, eventTime) {
+    const notificationTime = new Date(eventTime - 30 * 60 * 1000);
+    
+    if (new Date() >= notificationTime) {
+        showNotification(event);
+    } else {
+        setTimeout(() => showNotification(event), notificationTime - new Date());
+    }
+}
+
+/**
+ * Affiche une notification système
+ */
+function showNotification(event) {
+    if (Notification.permission === "granted") {
+        const notification = new Notification("🔔 Rappel d'événement", {
+            body: `${event.titre}\nÀ ${event.heure} - ${formatDateForDisplay(event.date)}`,
+            icon: "/assets/notification-icon.png",
+            vibrate: [200, 100, 200]
+        });
+
+        notification.onclick = () => {
+            window.focus();
+            showEventDetails(event);
+        };
+    }
+}
+
+/**
+ * Demande la permission pour les notifications
+ */
+function requestNotificationPermission() {
+    const infoDiv = document.getElementById("notification-info");
+    
+    Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+            infoDiv.innerHTML = "<p><i class='fas fa-bell'></i> Notifications activées</p>";
+            setTimeout(() => infoDiv.style.display = "none", 3000);
+        } else {
+            infoDiv.innerHTML = "<p><i class='fas fa-bell-slash'></i> Notifications désactivées</p>";
+            setTimeout(() => infoDiv.style.display = "none", 3000);
+        }
+    });
+}
+
+// ==============================
+// GESTION DES ÉVÉNEMENTS (EDIT/DELETE)
+// ==============================
+
+/**
+ * Modifie un événement existant
+ */
+function editEvent(id) {
+    const evt = events.find(e => e.id === id);
+    
+    // Pré-remplissage du formulaire
+    document.getElementById("eventId").value = evt.id;
+    document.getElementById("eventTitle").value = evt.titre;
+    document.getElementById("eventDate").value = evt.date;
+    document.getElementById("eventTime").value = evt.heure;
+    document.getElementById("eventDescription").value = evt.description || '';
+    document.getElementById("eventType").value = evt.type || 'work';
+    
+    // Scroll vers le formulaire
+    document.getElementById("formEvent").scrollIntoView({ behavior: 'smooth' });
+}
+
+/**
+ * Supprime un événement après confirmation
+ */
+function deleteEvent(id) {
+    if (confirm("Voulez-vous vraiment supprimer cet événement ? Cette action est irréversible.")) {
+        events = events.filter(e => e.id !== id);
+        saveEvents();
+        generateCalendar(currentDate);
+        details.innerHTML = "";
+        
+        // Feedback visuel
+        const feedback = document.createElement("div");
+        feedback.className = "feedback success";
+        feedback.innerHTML = "<i class='fas fa-check'></i> Événement supprimé";
+        document.body.appendChild(feedback);
+        setTimeout(() => feedback.remove(), 3000);
+    }
+}
+
+// ======================
+// INITIALISATION
+// ======================
+
+// Écouteurs d'événements
+searchBtn.addEventListener("click", searchEvents);
+searchInput.addEventListener("keyup", (e) => {
+    if (e.key === "Enter") searchEvents();
+});
+
+// Vérification périodique des événements à venir
+setInterval(checkUpcomingEvents, 5 * 60 * 1000); // Toutes les 5 minutes
+
+// Demande initiale de permission pour les notifications
+if (Notification.permission === "default") {
+    document.getElementById("notification-info").style.display = "block";
+}
+
+Mon parti css:
+
+/* -------- Barre de recherche -------- */
+.search-container {
+  margin: 1rem 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-container input {
+  flex: 1;
+  padding: 0.5rem;
+}
+
+/* -------- Résultats de recherche -------- */
+.search-result {
+  background: #f1f1f1;
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  grid-column: span 7;
+}
+
+/* -------- Survol d’un jour -------- */
+.day:hover {
+  background-color: #e0e0e0;
+}
+
+/* -------- Survol d’un événement -------- */
+.event:hover {
+  opacity: 0.8;
+}
+
+/* -------- Effet de survol sur tous les boutons -------- */
+button:hover {
+  opacity: 0.9;
+}
+
+/* -------- Transition -------- */
+.day {
+  transition: all 0.3s ease;
+}
+
+/* -------- Notification d'information -------- */
+#notification-info {
+  display: none; /* Caché par défaut */
+  padding: 1rem;
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  margin: 1rem auto;
+  text-align: center;
+  max-width: 500px;
+  border-radius: 5px;
+}
+
+/* -------- Style des jours -------- */
+.day {
+  min-height: 100px;
+  border: 1px solid #ddd;
+  padding: 10px;
+  position: relative;
+  background-color: #f9f9f9;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* -------- Style des week-ends -------- */
+.day.weekend {
+  background-color: #f1f1f1;
+}
+
+/* -------- Jour mis en évidence -------- */
+.highlighted-day {
+  background-color: #3bffba;
+  border: 2px solid #ff9800;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+}
+
+Et aussi mon parti porte auusi j'ai creer le fichier READEM.md qui porte tout les information generale sur notre projet AGENDA D4EVENEMENT

@@ -1,0 +1,173 @@
+// partie html
+<!-- Formulaire pour ajouter/modifier des événements -->
+    <section id="event-form" aria-labelledby="form-title">
+      <h2 id="form-title">Ajouter/Modifier un événement</h2>
+      <!-- Titre du formulaire -->
+      <form id="formEvent">
+        <!-- Champ caché pour stocker l'ID de l'événement en cas de modification -->
+        <input type="hidden" id="eventId">
+        
+        <!-- Champ pour le titre de l'événement -->
+        <label for="eventTitle">Titre</label>
+        <input type="text" id="eventTitle" placeholder="Titre de l'événement" required>
+        <!-- 'required' rend ce champ obligatoire -->
+        
+        <!-- Champ pour la date de l'événement -->
+        <label for="eventDate">Date</label>
+        <input type="date" id="eventDate" required>
+        
+        <!-- Champ pour l'heure de l'événement -->
+        <label for="eventTime">Heure</label>
+        <input type="time" id="eventTime" required>
+        
+        <!-- Menu déroulant pour le type d'événement -->
+        <label for="eventType">Type</label>
+        <select id="eventType">
+          <option value="work">Travail</option>
+          <option value="personal">Personnel</option>
+          <option value="important">Important</option>
+        </select>
+<!-- Section pour afficher les détails d'un événement -->
+    <section id="event-details" aria-labelledby="details-title">
+      <h2 id="details-title">Détails de l'événement</h2>
+      <div id="detailsContent"></div>
+      <!-- Conteneur qui sera rempli dynamiquement avec les détails -->
+    </section>
+//partie css
+/* -------- Formulaire d'événement et détails -------- */
+#event-form, #event-details {
+  flex: 1;
+  min-width: 250px;
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* -------- Éléments du formulaire -------- */
+form input, form textarea, form button {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+}
+
+/* -------- Style des boutons -------- */
+button {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* -------- Bouton de soumission (ajout) -------- */
+button[type="submit"] {
+  background-color: #4CAF50;
+  color: white;
+}
+
+/* -------- Bouton générique -------- */
+button[type="button"] {
+  background-color: #2196F3;
+  color: white;
+}
+
+/* -------- Bouton de suppression -------- */
+button.delete {
+  background-color: #F44336;
+  color: white;
+}
+
+/* -------- Effet de survol sur tous les boutons -------- */
+button:hover {
+  opacity: 0.9;
+}
+
+//patie javascript
+// Gestion de la soumission du formulaire
+form.onsubmit = function (e) {
+    e.preventDefault(); // Empêche le rechargement
+
+    // Récupération des valeurs
+    const id = document.getElementById("eventId").value;
+    const titre = document.getElementById("eventTitle").value.trim();
+    const date = document.getElementById("eventDate").value;
+    const heure = document.getElementById("eventTime").value;
+    const description = document.getElementById("eventDescription").value.trim();
+    const type = document.getElementById("eventType").value;
+
+    // Validations
+    if (!titre) {
+        alert("Veuillez entrer un titre pour l'événement");
+        return;
+    }
+
+    if (!date) {
+        alert("Veuillez sélectionner une date");
+        return;
+    }
+
+    if (!heure) {
+        alert("Veuillez sélectionner une heure");
+        return;
+    }
+
+    // Vérification si date passée
+    const eventDateTime = new Date(`${date}T${heure}`);
+    if (eventDateTime < new Date()) {
+        if (!confirm("Vous créez un événement dans le passé. Continuer ?")) {
+            return;
+        }
+    }
+
+    // Modification ou création
+    if (id) {
+        // Modification existant
+        const evt = events.find(ev => ev.id == id);
+        Object.assign(evt, {
+            titre,
+            date,
+            heure,
+            description,
+            type
+        });
+    } else {
+        // Nouvel événement
+        events.push({
+            id: Date.now(), // ID unique
+            titre,
+            date,
+            heure,
+            description,
+            type
+        });
+    }
+
+    saveEvents(); // Sauvegarde
+    form.reset(); // Réinitialisation
+    generateCalendar(currentDate); // Regénération
+    details.innerHTML = ""; // Vide les détails
+};
+
+// Édition d'un événement
+function editEvent(id) {
+    const evt = events.find(e => e.id === id);
+    // Remplissage du formulaire
+    document.getElementById("eventId").value = evt.id;
+    document.getElementById("eventTitle").value = evt.titre;
+    document.getElementById("eventDate").value = evt.date;
+    document.getElementById("eventTime").value = evt.heure;
+    document.getElementById("eventDescription").value = evt.description || '';
+    document.getElementById("eventType").value = evt.type || 'work';
+}
+
+// Suppression d'un événement
+function deleteEvent(id) {
+    if (confirm("Êtes-vous sûr de vouloir supprimer cet événement ?")) {
+        events = events.filter(e => e.id !== id); // Filtrage
+        saveEvents();
+        generateCalendar(currentDate);
+        details.innerHTML = "";
+    }
+}
